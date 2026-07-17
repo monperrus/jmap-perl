@@ -1,0 +1,36 @@
+name: Publish Docker image
+
+# Maintains a build of the "fixes" branch (upstream master + our patches
+# pending merge upstream, see jmapio/jmap-perl#63 and #64) at
+# ghcr.io/monperrus/jmap-perl:fixes
+
+on:
+  push:
+    branches: [fixes]
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  build-and-push:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Log in to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          push: true
+          tags: |
+            ghcr.io/monperrus/jmap-perl:fixes
+            ghcr.io/monperrus/jmap-perl:fixes-${{ github.sha }}
